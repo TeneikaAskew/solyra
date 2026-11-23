@@ -1,6 +1,6 @@
 # Documentation registry
 
-**Last reviewed:** unknown · **Last scanned:** 2026-11-16 · **Owner:** TBD
+**Last reviewed:** 2026-11-23 · **Depth:** verified · **Against:** `60daa4bf85a8` · **Last scanned:** 2026-11-23 · **Owner:** TBD
 
 Which documents this repo maintains, who owns each one, and what code each one
 describes. `scripts/docs-audit.mjs` reads the tables below; the prose around
