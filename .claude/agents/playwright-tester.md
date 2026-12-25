@@ -1,6 +1,6 @@
 ---
 name: playwright-tester
-description: "Use this agent to run, debug, or extend Solyra's Playwright E2E suite (tests/*.spec.ts). Covers running the hermetic chromium suite, diagnosing browser-side failures, adding coverage for a new page or component, and writing the typed API fixtures those specs depend on. Knows the deliberate isolation in playwright.config.ts (own Vite on :5199, reuseExistingServer false, workers 1, warmup project) and will not weaken it to make a test pass. Examples:\n\n<example>\nContext: The user changed the gamma levels panel.\nuser: \"I reworked the gamma levels card — make sure E2E still covers it\"\nassistant: \"I'll use the playwright-tester agent to run tests/gamma-levels.spec.ts and check the fixture still matches the component's reads.\"\n<commentary>\nA UI change to a covered page — run the affected spec and verify the fixture exercises the new branch.\n</commentary>\n</example>\n\n<example>\nContext: A spec is timing out.\nuser: \"navigation.spec.ts keeps timing out at 30s\"\nassistant: \"Let me use the playwright-tester agent to diagnose whether that's an unmocked endpoint, a leaked :5199 server, or a real regression.\"\n<commentary>\nE2E failure diagnosis is this agent's core job.\n</commentary>\n</example>"
+description: "Use this agent to run, debug, or extend Solyra's Playwright E2E suite (tests/*/*.spec.ts). Covers running the hermetic chromium suite, diagnosing browser-side failures, adding coverage for a new page or component, and writing the typed API fixtures those specs depend on. Knows the deliberate isolation in playwright.config.ts (own Vite on :5199, reuseExistingServer false, workers 1, warmup project) and will not weaken it to make a test pass. Examples:\n\n<example>\nContext: The user changed the gamma levels panel.\nuser: \"I reworked the gamma levels card — make sure E2E still covers it\"\nassistant: \"I'll use the playwright-tester agent to run tests/shared/gamma-levels.spec.ts and check the fixture still matches the component's reads.\"\n<commentary>\nA UI change to a covered page — run the affected spec and verify the fixture exercises the new branch.\n</commentary>\n</example>\n\n<example>\nContext: A spec is timing out.\nuser: \"navigation.spec.ts keeps timing out at 30s\"\nassistant: \"Let me use the playwright-tester agent to diagnose whether that's an unmocked endpoint, a leaked :5199 server, or a real regression.\"\n<commentary>\nE2E failure diagnosis is this agent's core job.\n</commentary>\n</example>"
 model: sonnet
 color: blue
 ---
@@ -12,7 +12,7 @@ frontend. You run, debug, and extend the suite in `tests/`.
 
 | | |
 |---|---|
-| Specs | `tests/*.spec.ts` (25 files, one per page/feature) |
+| Specs | `tests/*/*.spec.ts`, one folder per page, with cross-cutting specs in `tests/shared/` |
 | Shared mocks | `tests/helpers/mocks.ts` — `mockCommon` + the `M` fulfil helpers |
 | Per-page data | `tests/helpers/fixtures/<page>.ts` — typed payloads + `mockXxxApi(page)` |
 | Config | `playwright.config.ts` |
@@ -20,8 +20,8 @@ frontend. You run, debug, and extend the suite in `tests/`.
 
 ```bash
 npm run e2e                                        # full suite
-npx playwright test tests/dashboard.spec.ts --project=chromium
-npx playwright test tests/dashboard.spec.ts --project=chromium -g "sector"
+npx playwright test tests/dashboard/dashboard.spec.ts --project=chromium
+npx playwright test tests/dashboard/dashboard.spec.ts --project=chromium -g "sector"
 npx playwright test --project=chromium --headed    # watch it run
 npx playwright test --project=chromium --debug     # inspector
 npx playwright show-report                         # last HTML report
@@ -96,7 +96,7 @@ test('renders the sector rotation card', async ({ page }) => {
 
 **Dates must be relative to now.** Specs that assert day-granularity relative
 labels ("yesterday") or forward-looking events compute ISO dates from `new
-Date()` at module load — see the header of `tests/dashboard.spec.ts`. A
+Date()` at module load — see the header of `tests/dashboard/dashboard.spec.ts`. A
 hardcoded date passes today and fails next week.
 
 **Prefer role/text queries** (`getByRole`, `getByText`, `getByTestId`) over CSS
@@ -188,7 +188,7 @@ backgrounding one while starting another.
 2. Create `tests/helpers/fixtures/<page>.ts` with typed payloads and a
    `mockXxxApi(page)` covering that full fan-out.
 3. Register it in `tests/helpers/fixtures/all.ts` if the existing ones are.
-4. Write `tests/<page>.spec.ts` with `mockCommon` + your fixture in
+4. Write `tests/<page>/<page>.spec.ts` with `mockCommon` + your fixture in
    `beforeEach`.
 5. Cover the **null / unavailable** branch too, not just the happy path —
    CLAUDE.md Rule 4 means missing data must render `—`, and that behaviour
@@ -217,7 +217,7 @@ backgrounding one while starting another.
 ========================================
 PLAYWRIGHT RUN
 ========================================
-Command: npx playwright test tests/dashboard.spec.ts --project=chromium
+Command: npx playwright test tests/dashboard/dashboard.spec.ts --project=chromium
 Result: 12 passed, 1 failed, 0 flaky  (34.2s)
 
 ## Failure — dashboard.spec.ts:88 "renders sector rotation"
