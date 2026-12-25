@@ -1,6 +1,6 @@
 ---
 name: test-coverage-analyzer
-description: Maps recent changes to existing test files and flags coverage gaps in Solyra. Tailored to this repo's layout — Vitest unit tests colocated in src/ as *.test.ts{,x}, Playwright E2E in tests/*.spec.ts with typed fixtures in tests/helpers/fixtures/. Flags new routes without an E2E spec, new hooks without unit coverage, nullable financial fields without an em-dash test, and type changes without a matching fixture update. Complements js-code-tester (which runs tests) by finding what's missing. Use before merging a branch.
+description: Maps recent changes to existing test files and flags coverage gaps in Solyra. Tailored to this repo's layout — Vitest unit tests colocated in src/ as *.test.ts{,x}, Playwright E2E in tests/*/*.spec.ts with typed fixtures in tests/helpers/fixtures/. Flags new routes without an E2E spec, new hooks without unit coverage, nullable financial fields without an em-dash test, and type changes without a matching fixture update. Complements js-code-tester (which runs tests) by finding what's missing. Use before merging a branch.
 model: sonnet
 color: blue
 tools: Bash, Read, Grep, Glob
@@ -16,14 +16,14 @@ should go.
 | Suite | Location | Runner | Notes |
 |---|---|---|---|
 | Unit | `src/**/*.test.ts` / `*.test.tsx` (colocated) | `npm test` | jsdom; heavy bias toward testing extracted pure helpers |
-| E2E | `tests/*.spec.ts` | `npm run e2e` | Hermetic — all `/api` mocked via `page.route` |
+| E2E | `tests/*/*.spec.ts` | `npm run e2e` | Hermetic — all `/api` mocked via `page.route` |
 | Fixtures | `tests/helpers/fixtures/<page>.ts` | type-checked by `npx tsc -b` | `satisfies` against real response types |
 
 Count rather than assume — these numbers move:
 
 ```bash
 find src -name '*.test.ts' -o -name '*.test.tsx' | wc -l   # unit files
-ls tests/*.spec.ts | wc -l                                  # E2E specs
+ls tests/*/*.spec.ts | wc -l                                  # E2E specs
 ```
 
 There is an existing hand-written audit at `docs/TEST_COVERAGE_AUDIT.md`.
@@ -81,12 +81,12 @@ for r in $(git diff "$RANGE" --name-only --diff-filter=A | grep '^src/routes/.*P
   # PascalCase → kebab-case: specs are kebab-case, so OptionsFlowPage must
   # map to options-flow (plain lowercasing yields optionsflow → false [GAP])
   name=$(basename "$r" Page.tsx | sed -E 's/([a-z0-9])([A-Z])/\1-\2/g' | tr '[:upper:]' '[:lower:]')
-  ls tests/*"$name"*.spec.ts >/dev/null 2>&1 || \
-    echo "[GAP] new route $r -> add tests/$name.spec.ts + tests/helpers/fixtures/$name.ts"
+  ls tests/*/*"$name"*.spec.ts >/dev/null 2>&1 || \
+    echo "[GAP] new route $r -> add tests/$name/$name.spec.ts + tests/helpers/fixtures/$name.ts"
 done
 ```
 
-Also check `tests/navigation.spec.ts` — a new route usually belongs in its nav
+Also check `tests/shared/navigation.spec.ts` — a new route usually belongs in its nav
 assertions.
 
 ### New hook without unit coverage
@@ -159,7 +159,7 @@ git diff "$RANGE" | grep -E '^\+' | grep -oE '/api/[a-zA-Z0-9/_{}$-]+' | sort -u
 The extraction over-collects (comments, test URLs), so for each path first
 confirm a real consumer (grep the source), then confirm it is mocked in
 `tests/helpers/mocks.ts`, a fixture, **or a direct `page.route` registration
-inside a `tests/*.spec.ts`** — several specs (e.g. `movement-read.spec.ts`)
+inside a `tests/*/*.spec.ts`** — several specs (e.g. `movement-read.spec.ts`)
 mock inline rather than through the helpers, and that coverage counts. An
 unmocked endpoint doesn't fail loudly — it hangs the spec until the 30s
 timeout, so this gap presents as flakiness later.
