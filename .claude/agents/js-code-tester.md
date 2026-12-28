@@ -31,7 +31,7 @@ clean check with `npx tsc -b --force`.
   the code they cover — `src/lib/risk.test.ts`, `src/hooks/replaySession.test.ts`,
   `src/routes/DashboardPage.avgReturn.test.ts`, and so on.
 - **jsdom** is the environment; `.test.tsx` files render components.
-- **E2E is separate** and lives in `tests/*.spec.ts` — that's the
+- **E2E is separate** and lives in `tests/*/*.spec.ts` — that's the
   `playwright-tester` agent's territory, not yours. Don't run Playwright to
   validate a pure-helper change.
 

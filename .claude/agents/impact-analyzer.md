@@ -70,7 +70,7 @@ COMP="MovementRead"
 grep -rln "$COMP" src/routes src/components --include=*.tsx
 
 # route → its E2E spec
-ls tests/*.spec.ts | while read s; do
+ls tests/*/*.spec.ts | while read s; do
   base=$(basename "$s" .spec.ts)
   echo "$base -> $s"
 done
@@ -172,7 +172,7 @@ Files changed: 7
 
 ## Route / spec coverage
   Affected routes: /journal, /dashboard
-  Covering specs:  tests/journal.spec.ts, tests/journal-onestop.spec.ts
+  Covering specs:  tests/journal/journal.spec.ts, tests/journal/journal-onestop.spec.ts
   UNGUARDED:       /settings renders the changed primitive, no spec exists
 
 ## API surface
@@ -195,7 +195,7 @@ Files changed: 7
 ## Recommended before merge
   - [ ] npx tsc -b
   - [ ] npm test
-  - [ ] npx playwright test tests/journal.spec.ts tests/journal-onestop.spec.ts --project=chromium
+  - [ ] npx playwright test tests/journal/journal.spec.ts tests/journal/journal-onestop.spec.ts --project=chromium
   - [ ] confirm `stop_reason` with the stocks repo
 ```
 

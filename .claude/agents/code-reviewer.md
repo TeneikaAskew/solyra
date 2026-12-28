@@ -71,7 +71,7 @@ narrow test, or write a scratch assertion against the pure helper:
 ```bash
 npx vitest run src/path/to/thing.test.ts
 npx tsc -b
-npx playwright test tests/<affected>.spec.ts --project=chromium
+npx playwright test tests/<page>/<affected>.spec.ts --project=chromium
 ```
 
 A finding backed by a reproduced old-vs-new delta is worth ten hedged "this
